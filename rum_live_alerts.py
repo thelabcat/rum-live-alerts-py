@@ -14,7 +14,6 @@ S.D.G."""
 
 from __future__ import annotations
 
-from collections import namedtuple
 from queue import Queue
 import threading
 from typing import NamedTuple
@@ -86,7 +85,10 @@ def host_scene_is_dynamic(host_scene: str) -> bool:
     return (not host_scene) or host_scene == DYNAMIC_CURRENT_SCENE
 
 
-TextSettingsDefaults = namedtuple("TextSettingsDefaults", ["source", "text"])
+class TextSettingsDefaults(NamedTuple):
+    """Immutable default value storage for TextSettings"""
+    source: str
+    text: str
 
 
 class TextSettings:
