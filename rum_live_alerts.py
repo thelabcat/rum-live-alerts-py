@@ -899,39 +899,45 @@ class OBSRumLiveAlerts():
 
     def next_subscriber_alert(self):
         """Do the next subscriber alert, finishing up the last one"""
+        def show(subscriber):
+            dollars, cents = divmod(subscriber.amount_cents, 100)
+            self.set_texts_by_source_names({
+                t.source: t.text.format(
+                    username=subscriber.username,
+                    dollars=dollars,
+                    cents=cents,
+                )
+                for t in self.settings.subscriber.texts
+            })
+
         self.__next_generic_alert(
             "subscriber",
             self.settings.subscriber.scene_source,
             self.subscriber_inbox,
             self.settings.subscriber.use,
-            lambda subscriber:
-                self.set_texts_by_source_names({
-                    t.source: t.text.format(
-                        username=subscriber.username,
-                        dollars=subscriber.amount_cents // 100,
-                        cents=subscriber.amount_cents % 100,
-                    )
-                    for t in self.settings.subscriber.texts
-                }),
+            show,
         )
 
     def next_rant_alert(self):
         """Do the next rant alert, finishing up the last one"""
+        def show(rant):
+            dollars, cents = divmod(rant.rant_price_cents, 100)
+            self.set_texts_by_source_names({
+                t.source: t.text.format(
+                    username=rant.user.username,
+                    dollars=dollars,
+                    cents=cents,
+                    message=rant.text,
+                )
+                for t in self.settings.rant.texts
+            })
+
         self.__next_generic_alert(
             "rant",
             self.settings.rant.scene_source,
             self.rant_inbox,
             self.settings.rant.use,
-            lambda rant:
-                self.set_texts_by_source_names({
-                    t.source: t.text.format(
-                        username=rant.user.username,
-                        dollars=rant.rant_price_cents // 100,
-                        cents=rant.rant_price_cents % 100,
-                        message=rant.text,
-                    )
-                    for t in self.settings.rant.texts
-                }),
+            show,
         )
 
     def next_raid_alert(self):
